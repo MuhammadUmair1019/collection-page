@@ -132,6 +132,8 @@ const sortSelectEl = document.getElementById('sortSelect');
 const itemsPerPageSelectEl = document.getElementById('itemsPerPageSelect');
 const paginationEl = document.getElementById('pagination');
 const resultsCountEl = document.getElementById('resultsCount');
+const themeToggleEl = document.getElementById('themeToggle');
+const themeIconEl = document.getElementById('themeIcon');
 
 // Filter Functions
 const getFilterData = (data, selectedCategory, selectedPriceRange, selectedRating) => {
@@ -372,12 +374,12 @@ const renderAppliedFilters = () => {
         return;
     }
 
-    let chips = '<span>Filtered By: </span>';
+    let chips = '<span class="muted">Filtered By: </span>';
 
     // Category chips
     selectedCategory.forEach(item => {
         chips += `
-            <span class="px-4 py-2 rounded-full text-gray-500 bg-gray-200 font-semibold text-sm flex align-center w-max cursor-pointer active:bg-gray-300 transition duration-300 ease">
+            <span class="px-3 py-1 rounded-full chip font-medium text-xs flex align-center w-max cursor-pointer transition">
                 ${item}
                 <button class="bg-transparent hover focus:outline-none ml-3" onclick="onChangeCategory('${item}', false)">
                     <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="times" class="w-3" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 512">
@@ -391,7 +393,7 @@ const renderAppliedFilters = () => {
     // Price chip
     if (selectedPrice.isApplied) {
         chips += `
-            <span class="px-4 py-2 rounded-full text-gray-500 bg-gray-200 font-semibold text-sm flex align-center w-max cursor-pointer active:bg-gray-300 transition duration-300 ease">
+            <span class="px-3 py-1 rounded-full chip font-medium text-xs flex align-center w-max cursor-pointer transition">
                 Price: ${selectedPrice.min}-${selectedPrice.max}
                 <button class="bg-transparent hover focus:outline-none ml-3" onclick="onChangePrice('', '', true)">
                     <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="times" class="w-3" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 512">
@@ -405,7 +407,7 @@ const renderAppliedFilters = () => {
     // Rating chip
     if (selectedRating) {
         chips += `
-            <span class="px-4 py-2 rounded-full text-gray-500 bg-gray-200 font-semibold text-sm flex align-center w-max cursor-pointer active:bg-gray-300 transition duration-300 ease">
+            <span class="px-3 py-1 rounded-full chip font-medium text-xs flex align-center w-max cursor-pointer transition">
                 Rating: ${selectedRating} ${selectedRating == 5 ? '' : '& Up'}
                 <button class="bg-transparent hover focus:outline-none ml-3" onclick="onChangeRatingHandler('clear')">
                     <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="times" class="w-3" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 352 512">
@@ -419,7 +421,7 @@ const renderAppliedFilters = () => {
     // Clear all chip
     if (isAnyFilter) {
         chips += `
-            <span class="px-4 py-2 rounded-full text-gray-500 bg-gray-200 font-semibold text-sm flex align-center w-max cursor-pointer active:bg-gray-300 transition duration-300 ease" onclick="onClearAllHandler()">
+            <span class="px-3 py-1 rounded-full chip font-medium text-xs flex align-center w-max cursor-pointer transition" onclick="onClearAllHandler()">
                 clear all
             </span>
         `;
@@ -442,7 +444,7 @@ const renderProducts = () => {
     // grid
     productsGridEl.innerHTML = items.map(product => `
         <div class="col-span-12 sm:col-span-6 md:col-span-4 lg:col-span-3">
-            <div class="rounded-xl bg-neutral-900 border border-neutral-800 hover:border-neutral-700 transition-colors">
+            <div class="rounded-xl panel border hover:border-neutral-700 transition-colors">
                 <div class="flex flex-col">
                     <img
                         src="${product.image}"
@@ -450,7 +452,7 @@ const renderProducts = () => {
                         class="object-cover rounded-t-xl z-[1] opacity-90 hover:opacity-100 transition-opacity w-full h-[220px]"
                     />
                     <div class="relative p-4 space-y-2 h-52">
-                        <h1 class="font-semibold text-lg tracking-tight">${product.title}</h1>
+                        <h1 class="heading font-semibold text-lg tracking-tight">${product.title}</h1>
                         <div class="flex items-center gap-2">
                             <div class="flex justify-start">
                                 ${Array(5).fill().map((_, i) => `
@@ -468,8 +470,8 @@ const renderProducts = () => {
                         </div>
                         <p class="max-h-24 overflow-auto text-sm text-gray-300 leading-relaxed">${product.description}</p>
                         <div class="absolute bottom-3 left-0 px-4 right-0 w-full flex justify-between items-center">
-                            <span class="text-white text-base font-semibold">$${product.price}</span>
-                            <button class="hover:text-gray-300 text-gray-200">
+                            <span class="heading text-base font-semibold">$${product.price}</span>
+                            <button class="icon-button">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
                                 </svg>
@@ -492,16 +494,12 @@ const renderPagination = (totalPages, page) => {
     }
 
     const createButton = (label, targetPage, disabled = false, active = false) => {
-        const base = 'px-3 py-1 text-sm rounded-md border transition-colors';
-        const cls = disabled
-            ? `${base} border-neutral-800 text-neutral-600 cursor-not-allowed`
-            : active
-            ? `${base} border-neutral-700 bg-neutral-800 text-white`
-            : `${base} border-neutral-800 hover:border-neutral-700 text-neutral-300`;
+        const base = 'px-3 py-1 text-sm rounded-md btn';
+        const cls = active ? `${base} btn-active` : base;
         return `<button class="${cls}" ${disabled ? 'disabled' : ''} onclick="goToPage(${targetPage})">${label}</button>`;
     };
 
-    const createEllipsis = () => `<span class="px-2 text-neutral-600">…</span>`;
+    const createEllipsis = () => `<span class="px-2 muted">…</span>`;
 
     let html = '';
     html += createButton('Prev', Math.max(1, page - 1), page === 1);
@@ -564,5 +562,24 @@ document.addEventListener('DOMContentLoaded', () => {
     if (itemsPerPageSelectEl) {
         itemsPerPageSelectEl.value = String(itemsPerPage);
     }
+    // init theme from localStorage or prefers-color-scheme
+    const savedTheme = localStorage.getItem('theme');
+    const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    if (savedTheme === 'light' || (!savedTheme && prefersLight)) {
+        document.body.classList.add('theme-light');
+        if (themeIconEl) themeIconEl.textContent = '🌚';
+    } else {
+        document.body.classList.remove('theme-light');
+        if (themeIconEl) themeIconEl.textContent = '🌙';
+    }
     renderAll();
 });
+
+// Theme toggle
+if (themeToggleEl) {
+    themeToggleEl.addEventListener('click', () => {
+        const isLight = document.body.classList.toggle('theme-light');
+        localStorage.setItem('theme', isLight ? 'light' : 'dark');
+        if (themeIconEl) themeIconEl.textContent = isLight ? '🌚' : '🌙';
+    });
+}
