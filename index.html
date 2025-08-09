@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collection - Filter & Sort</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        html {
+            height: 100%;
+        }
+        
+        body {
+            background: #000;
+        }
+        
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f100;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #505050;
+            border-radius: 1000px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        .container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .slider {
+            position: relative;
+            width: 200px;
+        }
+        
+        .slider__track,
+        .slider__range,
+        .slider__left-value,
+        .slider__right-value {
+            position: absolute;
+        }
+        
+        .slider__track,
+        .slider__range {
+            border-radius: 3px;
+            height: 5px;
+        }
+        
+        .slider__track {
+            background-color: #ced4da;
+            width: 100%;
+            z-index: 1;
+        }
+        
+        .slider__range {
+            background-color: #9fe5e1;
+            z-index: 2;
+        }
+        
+        .slider__left-value,
+        .slider__right-value {
+            color: #dee2e6;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+        
+        .slider__left-value {
+            left: 6px;
+        }
+        
+        .slider__right-value {
+            right: -4px;
+        }
+        
+        /* Removing the default appearance */
+        .thumb,
+        .thumb::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .thumb {
+            pointer-events: none;
+            position: absolute;
+            height: 0;
+            width: 200px;
+            outline: none;
+        }
+        
+        .thumb--zindex-3 {
+            z-index: 3;
+        }
+        
+        .thumb--zindex-4 {
+            z-index: 4;
+        }
+        
+        .thumb--zindex-5 {
+            z-index: 5;
+        }
+        
+        /* For Chrome browsers */
+        .thumb::-webkit-slider-thumb {
+            background-color: #f1f5f7;
+            border: none;
+            border-radius: 50%;
+            box-shadow: 0 0 1px 1px #ced4da;
+            cursor: pointer;
+            height: 18px;
+            width: 18px;
+            margin-top: 4px;
+            pointer-events: all;
+            position: relative;
+        }
+        
+        /* For Firefox browsers */
+        .thumb::-moz-range-thumb {
+            background-color: #f1f5f7;
+            border: none;
+            border-radius: 50%;
+            box-shadow: 0 0 1px 1px #ced4da;
+            cursor: pointer;
+            height: 18px;
+            width: 18px;
+            margin-top: 4px;
+            pointer-events: all;
+            position: relative;
+        }
+    </style>
+</head>
+<body class="text-white">
+    <div class="grid grid-cols-12 h-full gap-3 px-5">
+        <!-- Sidebar Filters -->
+        <div class="col-span-2 space-y-4 px-2 mt-5">
+            <!-- Category Filter -->
+            <div class="h-42 p-5 space-y-2 bg-neutral-900 border border-neutral-800 rounded-lg" id="categoryFilter">
+                <!-- Category checkboxes will be inserted here -->
+            </div>
+            
+            <!-- Price Filter -->
+            <div class="h-20 p-5 py-8 space-y-2 bg-neutral-900 border border-neutral-800 rounded-lg" id="priceFilter">
+                <!-- Price range slider will be inserted here -->
+            </div>
+            
+            <!-- Rating Filter -->
+            <div class="h-48 p-5 space-y-2 bg-neutral-900 border border-neutral-800 rounded-lg" id="ratingFilter">
+                <!-- Rating options will be inserted here -->
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-span-10 pt-3">
+            <!-- Applied Filters and Sort -->
+            <div class="grid grid-cols-12 items-start gap-3">
+                <div class="col-span-9" id="appliedFilters">
+                    <!-- Applied filter chips will be inserted here -->
+                </div>
+                <div class="col-span-3">
+                    <div class="flex items-center justify-end gap-3">
+                        <div class="flex items-center gap-2">
+                            <label for="itemsPerPageSelect" class="text-sm text-gray-400">Items</label>
+                            <select id="itemsPerPageSelect" class="bg-[#121212] border border-neutral-700 text-sm rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-neutral-600">
+                                <option value="4" class="bg-[#161616]">4</option>
+                                <option value="8" class="bg-[#161616]">8</option>
+                                <option value="12" class="bg-[#161616]">12</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label for="sortSelect" class="text-sm text-gray-400">Sort</label>
+                            <select id="sortSelect" class="bg-[#121212] border border-neutral-700 text-sm rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-neutral-600">
+                                <option value="RatingHighToLow" class="bg-[#161616]">Rating High to Low</option>
+                                <option value="RatingLowToHigh" class="bg-[#161616]">Rating Low to High</option>
+                                <option value="PriceHighToLow" class="bg-[#161616]">Price High to Low</option>
+                                <option value="PriceLowToHigh" class="bg-[#161616]">Price Low to High</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="border-b border-neutral-800 py-1"></div>
+            <div id="resultsCount" class="text-sm text-gray-400 mt-2"></div>
+            
+            <!-- Products Grid -->
+            <div class="grid grid-cols-12 gap-4 mt-4" id="productsGrid">
+                <!-- Product cards will be inserted here -->
+            </div>
+            <div id="pagination" class="mt-6 flex items-center justify-center gap-2"></div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
